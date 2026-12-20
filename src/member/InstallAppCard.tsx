@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { IosInstallSteps } from '../components/IosInstallSteps';
+import { useInstallApp } from '../hooks/useInstallApp';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { canPromptInstall, isIos, isRunningAsApp, promptInstall, subscribeInstall } from '../lib/installApp';
 
 const DISMISS_KEY = 'vanik-install-card-dismissed';
 
@@ -19,14 +20,12 @@ function wasDismissed() {
  */
 export function InstallAppCard() {
   const phone = useMediaQuery('(max-width: 720px)');
-  const [canPrompt, setCanPrompt] = useState(canPromptInstall);
+  const { method, install } = useInstallApp();
   const [dismissed, setDismissed] = useState(wasDismissed);
   const [showIosSteps, setShowIosSteps] = useState(false);
 
-  useEffect(() => subscribeInstall(() => setCanPrompt(canPromptInstall())), []);
-
-  const ios = isIos();
-  if (!phone || dismissed || isRunningAsApp() || (!ios && !canPrompt)) return null;
+  if (!phone || dismissed || !method) return null;
+  const ios = method === 'ios';
 
   function dismiss() {
     try {
@@ -37,8 +36,8 @@ export function InstallAppCard() {
     setDismissed(true);
   }
 
-  async function install() {
-    if (await promptInstall()) dismiss();
+  async function onInstall() {
+    if (await install()) dismiss();
   }
 
   return (
@@ -48,27 +47,7 @@ export function InstallAppCard() {
         <div className="install-app-card-body">
           <strong>Add the register to your home screen</strong>
           <span>Open it like an app, one tap from your phone.</span>
-          {ios && showIosSteps ? (
-            <ol className="install-app-card-steps">
-              <li>
-                Tap the <strong>Share</strong> button{' '}
-                <svg viewBox="0 0 20 20" width="16" height="16" aria-label="Share icon" role="img">
-                  <path
-                    d="M10 2v10M6.5 5.5 10 2l3.5 3.5M5 9H4v9h12V9h-1"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>{' '}
-                in your browser.
-              </li>
-              <li>
-                Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.
-              </li>
-            </ol>
-          ) : null}
+          {ios && showIosSteps ? <IosInstallSteps /> : null}
           <span className="install-app-card-actions">
             {ios ? (
               showIosSteps ? null : (
@@ -77,7 +56,7 @@ export function InstallAppCard() {
                 </button>
               )
             ) : (
-              <button type="button" className="btn btn-primary" onClick={() => void install()}>
+              <button type="button" className="btn btn-primary" onClick={() => void onInstall()}>
                 Add to home screen
               </button>
             )}
