@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { invokeFunction, supabase } from '../../lib/supabase';
+import { AdminInstallApp } from './AdminInstallApp';
 import { MfaEnroll } from './MfaEnroll';
 import { MfaVerify } from './MfaVerify';
 import { useAdminGuard } from './useAdminGuard';
@@ -123,7 +124,10 @@ export default function AdminLayout() {
     <div className="admin-layout">
       {!wide && (
         <div className="admin-mobile-bar">
-          <strong className="admin-mobile-title">Admin</strong>
+          <div className="admin-mobile-title-row">
+            <strong className="admin-mobile-title">Admin</strong>
+            <AdminInstallApp />
+          </div>
           <div className="admin-mobile-nav">
             <NavLink to="/admin" end className={navCls}>
               Overview
@@ -240,6 +244,7 @@ export default function AdminLayout() {
           Settings
         </NavLink>
         <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <AdminInstallApp />
           <NavLink to="/" replace className="btn btn-secondary">
             Exit admin
           </NavLink>

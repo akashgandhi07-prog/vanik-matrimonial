@@ -553,16 +553,16 @@ button.public-nav-link--button:hover {
   color: var(--color-text-secondary);
 }
 
-.install-app-card-steps {
+.install-app-steps {
   margin: 8px 0 0;
   padding-left: 20px;
 }
 
-.install-app-card-steps li + li {
+.install-app-steps li + li {
   margin-top: 4px;
 }
 
-.install-app-card-steps svg {
+.install-app-steps svg {
   vertical-align: -3px;
   color: var(--color-primary);
 }
@@ -577,6 +577,50 @@ button.public-nav-link--button:hover {
 .install-app-card-actions .btn {
   padding: 6px 14px;
   font-size: 13px;
+}
+
+/* Admin menu: "Install app" (sidebar, and the title row of the mobile bar). */
+.admin-install-app {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-install-app-steps {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.admin-install-app-steps p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.admin-mobile-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-mobile-title-row .admin-install-app {
+  align-items: flex-end;
+}
+
+.admin-mobile-title-row .admin-install-app .btn {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.admin-mobile-title-row .admin-install-app-steps {
+  flex-basis: 100%;
+  align-self: stretch;
 }
 
 /* Signed-in member pages: help line with the register team's email. */
