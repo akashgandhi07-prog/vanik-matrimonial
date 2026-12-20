@@ -377,16 +377,16 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
           const { data, error } = await supabase
             .from("profiles")
             .select(
-              "id, reference_number, gender, seeking_gender, first_name, age, created_at, updated_at, education, job_title, height_cm, weight_kg, diet, religion, community, nationality, place_of_birth, town_country_of_origin, future_settlement_plans, hobbies, photo_status, status, hidden_reason, membership_expires_at, contact_request_quota_bonus"
+              "id, reference_number, gender, seeking_gender, first_name, age, created_at, updated_at, education, job_title, height_cm, weight_kg, diet, religion, community, nationality, place_of_birth, town_country_of_origin, future_settlement_plans, hobbies, photo_status, status, hidden_reason, membership_expires_at"
             )
             .neq("id", myId)
             .is("hidden_reason", null);
           if (error) {
-            console.error(
-              "browse candidates query:",
+            reportError(
+              newErrorCode(),
+              "member_browse_fallback_load",
+              { code: error.code, details: error.details },
               error.message,
-              error.code,
-              error.details,
             );
           }
           return (data ?? []) as ProfileRow[];

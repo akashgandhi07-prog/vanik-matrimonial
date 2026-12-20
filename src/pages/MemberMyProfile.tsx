@@ -13,6 +13,7 @@ import { invokeFunction, supabase } from '../lib/supabase';
 import { userFacingAuthError } from '../lib/auth';
 import { friendlyUploadError } from '../lib/uploadError';
 import { normalizeLinkedInUrl } from '../lib/linkedin';
+import { newErrorCode, reportError } from '../lib/errorLog';
 import { useNavigate } from 'react-router-dom';
 const DIET_OPTIONS = ['Veg', 'Non-veg', 'Vegan', 'Jain', 'Pescetarian'] as const;
 
@@ -93,7 +94,9 @@ function MemberMyProfileForm({ profile: p, privateRow, loadAll }: FormProps) {
       .update({ hidden_reason: next ? 'member_paused' : null })
       .eq('id', p.id);
     if (error) {
-      setPauseError(error.message);
+      const code = newErrorCode();
+      reportError(code, 'member_pause_save', { next, code: error.code }, error.message);
+      setPauseError(`Sorry, we could not update your listing. Please try again. (Reference ${code}.)`);
       setPaused(prev);
     } else {
       if (next && reason) {
@@ -215,16 +218,21 @@ function MemberMyProfileForm({ profile: p, privateRow, loadAll }: FormProps) {
         ? (await supabase.rpc('set_my_linkedin_url', { p_url: linkedinNormalized ?? '' })).error
         : null;
     if (linkedinError) {
-      console.error('linkedin save:', linkedinError.message, linkedinError.code);
+      const code = newErrorCode();
+      reportError(code, 'member_linkedin_save', { code: linkedinError.code }, linkedinError.message);
       setSaveStatus('error');
-      setSaveError('Your profile was saved, but the LinkedIn link could not be. Please try again.');
+      setSaveError(`Your profile was saved, but the LinkedIn link could not be. Please try again. (Reference ${code}.)`);
     } else if (error) {
-      console.error('profile save:', error.message, error.code);
+      const sessionExpired = /row-level security|jwt|unauthor/i.test(error.message);
+      const code = newErrorCode();
+      // Report every failure that is not an expired session: a server-side rejection here
+      // blocks every member from editing, so it must alert rather than sit in the console.
+      if (!sessionExpired) reportError(code, 'member_profile_save', { code: error.code }, error.message);
       setSaveStatus('error');
       setSaveError(
-        /row-level security|jwt|unauthor/i.test(error.message)
+        sessionExpired
           ? 'Your session has expired. Please sign in again and retry.'
-          : 'Please check your details and try again.',
+          : `Sorry, we could not save your profile. Please try again. (Reference ${code}.)`,
       );
     } else {
       setSaveStatus('saved');

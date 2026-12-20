@@ -261,12 +261,13 @@ export default function MemberRequests() {
           setProfilesById(fromCandidates);
           return;
         }
-        const { data } = await supabase
+        const { data, error: profilesErr } = await supabase
           .from('profiles')
           .select(
-            'id, reference_number, gender, seeking_gender, first_name, age, created_at, updated_at, education, job_title, height_cm, weight_kg, diet, religion, community, nationality, place_of_birth, town_country_of_origin, future_settlement_plans, hobbies, photo_status, status, hidden_reason, membership_expires_at, contact_request_quota_bonus'
+            'id, reference_number, gender, seeking_gender, first_name, age, created_at, updated_at, education, job_title, height_cm, weight_kg, diet, religion, community, nationality, place_of_birth, town_country_of_origin, future_settlement_plans, hobbies, photo_status, status, hidden_reason, membership_expires_at'
           )
           .in('id', missing);
+        if (profilesErr) reportError(newErrorCode(), 'member_request_profiles_load', { code: profilesErr.code }, profilesErr.message);
         if (cancelled) return;
         const merged: Record<string, ProfileRow> = { ...fromCandidates };
         for (const row of (data ?? []) as ProfileRow[]) merged[row.id] = row;

@@ -31,6 +31,22 @@ WHERE NOT EXISTS (
 
 UNION ALL
 
+-- PL/pgSQL only resolves OLD.x / NEW.x at run time, so a typo'd column makes every member
+-- profile update fail in production (20261101180000 shipped one; fixed 20261220120000).
+SELECT 'FAIL: enforce_profile_member_update references unknown profiles column: ' || f.col
+FROM (
+  SELECT DISTINCT lower((regexp_matches(pg_get_functiondef(p.oid), '(?:OLD|NEW)\.([a-z_][a-z0-9_]*)', 'gi'))[1]) AS col
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public' AND p.proname = 'enforce_profile_member_update'
+) f
+WHERE NOT EXISTS (
+  SELECT 1 FROM information_schema.columns c
+  WHERE c.table_schema = 'public' AND c.table_name = 'profiles' AND c.column_name = f.col
+)
+
+UNION ALL
+
 SELECT 'FAIL: public table missing RLS: ' || c.relname
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
