@@ -71,6 +71,8 @@ export type MemberPrivateRow = {
 };
 
 /** A member who requested the signed-in member (mutual introductions). */
+export type IntroContact = { mobile: string; linkedin_url: string | null };
+
 export type RequesterOfMeRow = ProfileRow & {
   request_id: string;
   requested_at: string;
@@ -109,6 +111,12 @@ type MemberCtx = {
   removedCandidateKeys: Set<string>;
   /** Members who have requested the signed-in member, newest first. */
   requestersOfMe: RequesterOfMeRow[];
+  /**
+   * Contact details for everyone the member has been introduced to, in either direction
+   * (people they requested and people who requested them), keyed by profile id. Browse and
+   * Saved use this so a match opened there shows their number, not just My requests.
+   */
+  introducedContacts: Map<string, IntroContact>;
   /** request_ids for which the signed-in member has given feedback about their requester. */
   reverseFeedbackKeys: Set<string>;
   /** request_ids this member archived, by direction ("made" / "received"). */
@@ -162,6 +170,7 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
   const [feedbackKeys, setFeedbackKeys] = useState<Set<string>>(new Set());
   const [removedCandidateKeys, setRemovedCandidateKeys] = useState<Set<string>>(new Set());
   const [requestersOfMe, setRequestersOfMe] = useState<RequesterOfMeRow[]>([]);
+  const [madeIntroContacts, setMadeIntroContacts] = useState<Record<string, IntroContact>>({});
   const [reverseFeedbackKeys, setReverseFeedbackKeys] = useState<Set<string>>(new Set());
   const [archivedRequests, setArchivedRequests] = useState<{ made: Set<string>; received: Set<string> }>({
     made: new Set(),
@@ -415,6 +424,29 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
           .order("created_at", { ascending: false });
         setRequests(rq ?? []);
 
+        // Contact details of the people this member requested (same source as My requests).
+        // Best-effort: a failure here must not break the dashboard.
+        if ((rq ?? []).length > 0) {
+          const { data: madeRows, error: madeErr } = await supabase.rpc("member_request_profiles", {
+            p_request_ids: null,
+          });
+          if (madeErr) {
+            console.warn("member_request_profiles RPC:", madeErr.message);
+          } else {
+            const byProfile: Record<string, IntroContact> = {};
+            for (const row of (Array.isArray(madeRows) ? madeRows : []) as {
+              profile_id: string;
+              mobile: string | null;
+              linkedin_url: string | null;
+            }[]) {
+              if (row.mobile) byProfile[row.profile_id] = { mobile: row.mobile, linkedin_url: row.linkedin_url };
+            }
+            setMadeIntroContacts(byProfile);
+          }
+        } else {
+          setMadeIntroContacts({});
+        }
+
         const { data: fbRows } = await supabase
           .from("feedback")
           .select("request_id, candidate_id")
@@ -583,6 +615,7 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
         setFeedbackKeys(new Set());
         setRemovedCandidateKeys(new Set());
         setRequestersOfMe([]);
+        setMadeIntroContacts({});
         setReverseFeedbackKeys(new Set());
         setArchivedRequests({ made: new Set(), received: new Set() });
         setRawTray([]);
@@ -696,6 +729,15 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
     [profile, bookmarks],
   );
 
+  const introducedContacts = useMemo(() => {
+    const map = new Map<string, IntroContact>();
+    for (const [id, c] of Object.entries(madeIntroContacts)) map.set(id, c);
+    for (const r of requestersOfMe) {
+      if (r.mobile && !map.has(r.id)) map.set(r.id, { mobile: r.mobile, linkedin_url: r.linkedin_url ?? null });
+    }
+    return map;
+  }, [madeIntroContacts, requestersOfMe]);
+
   const value = useMemo(
     () => ({
       user,
@@ -711,6 +753,7 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
       feedbackKeys,
       removedCandidateKeys,
       requestersOfMe,
+      introducedContacts,
       reverseFeedbackKeys,
       archivedRequests,
       tray,
@@ -742,6 +785,7 @@ export function MemberDataProvider({ children }: { children: ReactNode }) {
       feedbackKeys,
       removedCandidateKeys,
       requestersOfMe,
+      introducedContacts,
       reverseFeedbackKeys,
       archivedRequests,
       tray,

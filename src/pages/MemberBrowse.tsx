@@ -122,6 +122,7 @@ export default function MemberBrowse() {
     toggleBookmark,
     requests,
     requestersOfMe,
+    introducedContacts,
     tray,
     toggleTray,
     weeklyCap,
@@ -888,11 +889,9 @@ export default function MemberBrowse() {
       {selectedProfile && (
         <ProfileModal
           candidate={selectedProfile}
-          anonymous={!requesterIds.has(selectedProfile.id)}
-          contactDetails={(() => {
-            const r = requestersOfMe.find((x) => x.id === selectedProfile.id);
-            return r?.mobile ? { mobile: r.mobile, linkedin_url: r.linkedin_url } : undefined;
-          })()}
+          // Introduced in either direction: show the full profile, as on My requests.
+          anonymous={!introducedIds.has(selectedProfile.id)}
+          contactDetails={introducedContacts.get(selectedProfile.id)}
           inTray={tray.includes(selectedProfile.id)}
           trayFull={atTrayCapacity}
           trayCapacity={trayMax}

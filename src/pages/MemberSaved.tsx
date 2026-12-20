@@ -18,6 +18,7 @@ export default function MemberSaved() {
     toggleBookmark,
     requests,
     requestersOfMe,
+    introducedContacts,
     tray,
     toggleTray,
     trayMax,
@@ -265,10 +266,7 @@ export default function MemberSaved() {
         <ProfileModal
           candidate={selectedProfile}
           anonymous={!requestedIds.has(selectedProfile.id) && !requesterIds.has(selectedProfile.id)}
-          contactDetails={(() => {
-            const r = requestersOfMe.find((x) => x.id === selectedProfile.id);
-            return r?.mobile ? { mobile: r.mobile, linkedin_url: r.linkedin_url } : undefined;
-          })()}
+          contactDetails={introducedContacts.get(selectedProfile.id)}
           inTray={tray.includes(selectedProfile.id)}
           trayFull={atTrayCapacity}
           trayCapacity={trayMax}
