@@ -61,9 +61,9 @@ export function normalizeMailRecipients(raw: string): string[] {
 }
 
 /** Subjects often include member names; collapse CR/LF and other control
- * characters so a name cannot inject headers or body text into the message. */
+ * characters (Unicode Cc: U+0000-U+001F, U+007F-U+009F) so a name cannot inject headers or body text into the message. */
 export function sanitizeMailSubject(subject: string): string {
-  return subject.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+  return subject.replace(/\p{Cc}+/gu, ' ').replace(/ {2,}/g, ' ').trim();
 }
 
 function readSmtpUser(): string | undefined {

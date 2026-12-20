@@ -84,7 +84,6 @@ export default function AdminCoupons() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- coupon list from Edge Function
     void load();
   }, [load]);
 

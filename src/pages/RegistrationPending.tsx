@@ -35,6 +35,9 @@ export default function RegistrationPending() {
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onVis);
     };
+    // Polling is set up once. syncStatus only uses state setters and navigate, so the closure
+    // from the first render never goes stale; listing it would restart the poll every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   async function syncStatus(options?: { manual?: boolean }) {

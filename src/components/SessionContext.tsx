@@ -91,6 +91,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Initial session load. refresh() awaits getSession() before any setState, so nothing is set
+    // synchronously in the effect body; the rule cannot see through the async call.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
   }, [refresh]);
 

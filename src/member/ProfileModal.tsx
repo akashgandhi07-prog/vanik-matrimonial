@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useProfilePhotoDisplayUrls } from './ProfileThumb';
+import { useProfilePhotoDisplayUrls } from './profilePhotos';
 import { cmToFeetInches } from '../lib/heights';
 import { titleCaseIfAllCaps, sentenceCaseIfAllCaps } from '../lib/displayCase';
 import type { ProfileRow } from './memberContext';

@@ -91,7 +91,6 @@ export default function AdminScheduledJobs() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- load from Edge Function
     void load();
   }, [load]);
 

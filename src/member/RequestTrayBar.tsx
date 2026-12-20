@@ -117,6 +117,10 @@ export function RequestTrayBar({ extraProfiles = [] }: Props) {
   }
 
   return (
+    <>
+    {/* The tray is position: fixed, so reserve its height in the page flow; otherwise it
+        permanently covers whatever sits at the bottom (the help footer with the contact email). */}
+    <div className="member-request-tray-spacer" aria-hidden="true" />
     <div className="member-request-tray">
       <p className="member-tray-hint">
         {tray.length === 1 ? '1 person selected' : `${tray.length} people selected`} - not requested yet
@@ -264,5 +268,6 @@ export function RequestTrayBar({ extraProfiles = [] }: Props) {
         )}
       </div>
     </div>
+    </>
   );
 }
