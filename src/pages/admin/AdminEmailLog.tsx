@@ -44,7 +44,6 @@ export default function AdminEmailLog() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- email log from Edge Function
     void load();
   }, [load]);
 

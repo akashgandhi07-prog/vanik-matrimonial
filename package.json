@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-app-shell.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/check-app-shell.mjs && eslint . && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "guide-images": "vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/guide-images.mjs",
     "lint": "eslint .",
     "preview": "vite preview",

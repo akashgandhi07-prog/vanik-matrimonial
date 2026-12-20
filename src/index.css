@@ -840,10 +840,9 @@ button.public-nav-link--button:hover {
 .content-body--first > p:first-child {
   margin-bottom: 8px;
   padding: 20px 22px;
-  background: var(--color-surface);
-  border-left: 3px solid var(--color-accent);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  box-shadow: var(--shadow-sm);
+  background: var(--color-accent-soft);
+  border: 1px solid rgba(176, 125, 43, 0.28);
+  border-radius: var(--radius-md);
   font-size: 1.1rem;
   line-height: 1.65;
 }
@@ -1148,7 +1147,7 @@ button.public-nav-link--button:hover {
   padding: 22px 22px 18px;
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  border-top: 3px solid var(--color-accent);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-md);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
