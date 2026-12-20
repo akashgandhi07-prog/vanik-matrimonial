@@ -1,6 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeadersFor, jsonResponse } from '../_shared/cors.ts';
+import { MAX_MEMBER_PHOTOS, memberPhotoRemovalError } from '../_shared/photo-rules.ts';
 
 type ProfilePhotoRow = {
   id: string;
@@ -10,7 +11,7 @@ type ProfilePhotoRow = {
   is_primary: boolean;
 };
 
-const MAX_PHOTOS = 3;
+const MAX_PHOTOS = MAX_MEMBER_PHOTOS;
 
 function sanitizePath(v: unknown): string {
   return String(v ?? '').trim();
@@ -146,6 +147,9 @@ Deno.serve(async (req) => {
     if (!photoId) return jsonResponse({ error: 'photo_id required' }, req, 400);
     const target = currentRows.find((r) => r.id === photoId);
     if (!target) return jsonResponse({ error: 'Photo not found' }, req, 404);
+    // Members may never remove their last photo (admins can, via admin_remove_member_photo).
+    const removalError = memberPhotoRemovalError(currentRows.length);
+    if (removalError) return jsonResponse({ error: removalError }, req, 400);
     const { error: delErr } = await admin.from('profile_photos').delete().eq('id', photoId).eq('profile_id', profileId);
     if (delErr) return jsonResponse({ error: delErr.message }, req, 500);
     await admin.storage.from('profile-photos').remove([target.storage_path]).catch(() => null);

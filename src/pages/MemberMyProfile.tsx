@@ -528,7 +528,8 @@ function MemberMyProfileForm({ profile: p, privateRow, loadAll }: FormProps) {
           </li>
           <li style={{ marginBottom: 8 }}>
             <strong>Replace any slot.</strong> Use <strong>Remove</strong> on a photo you want to drop, then upload again,
-            or free a slot first if you are already at three.
+            or free a slot first if you are already at three. Your profile always keeps at least one photo, so to
+            change your only photo, upload the new one first and then remove the old one.
           </li>
           <li style={{ marginBottom: 0 }}>
             <strong>Change order or the main image.</strong> Drag rows to reorder the gallery. Use <strong>Set main</strong>{' '}
@@ -641,14 +642,17 @@ function MemberMyProfileForm({ profile: p, privateRow, loadAll }: FormProps) {
                         Set main
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      disabled={photoSaving}
-                      onClick={() => void removePhoto(photo.id)}
-                    >
-                      Remove
-                    </button>
+                    {/* The last photo cannot be removed (member-manage-photos refuses it too). */}
+                    {photos.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={photoSaving}
+                        onClick={() => void removePhoto(photo.id)}
+                      >
+                        Remove
+                      </button>
+                    )}
                   </div>
                 </div>
               );
