@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ProfileCard from '../components/ProfileCard';
 import { cmToFeetInches } from '../lib/heights';
 import { isProfileListedOnRegister } from '../lib/memberStatus';
+import { newErrorCode, reportError } from '../lib/errorLog';
 import { supabase } from '../lib/supabase';
 import { ProfileModal } from '../member/ProfileModal';
 import { ProfileThumb } from '../member/ProfileThumb';
@@ -47,12 +48,13 @@ export default function MemberSaved() {
       };
     }
     void (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .select(
-          'id, reference_number, gender, seeking_gender, first_name, age, created_at, updated_at, education, job_title, height_cm, weight_kg, diet, religion, community, nationality, place_of_birth, town_country_of_origin, future_settlement_plans, hobbies, photo_status, status, hidden_reason, membership_expires_at, contact_request_quota_bonus'
+          'id, reference_number, gender, seeking_gender, first_name, age, created_at, updated_at, education, job_title, height_cm, weight_kg, diet, religion, community, nationality, place_of_birth, town_country_of_origin, future_settlement_plans, hobbies, photo_status, status, hidden_reason, membership_expires_at'
         )
         .in('id', bookmarks);
+      if (error) reportError(newErrorCode(), 'member_saved_load', { code: error.code }, error.message);
       if (!cancelled) setRows((data ?? []) as ProfileRow[]);
     })();
     return () => {
