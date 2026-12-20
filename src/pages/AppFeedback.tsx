@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicLayout } from '../components/Layout';
 import { useSiteSession } from '../components/SessionContext';
+import { REGISTER_EMAIL } from '../lib/contact';
 import { EdgeFunctionHttpError, getAccessToken, postFunctionOptionalAuth } from '../lib/supabase';
 
 type FormState = {
@@ -85,6 +86,10 @@ export default function AppFeedback() {
             Your suggestions help us improve the Vanik Matrimonial Register. Submissions go straight to the
             register team{signedInNotice ? ' and are linked to your member account internally' : ''}. Nothing
             you write here appears on your public profile or in search results.
+          </p>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: 15 }}>
+            <strong>Need help, or something not working?</strong> Email the register team at{' '}
+            <a href={`mailto:${REGISTER_EMAIL}`}>{REGISTER_EMAIL}</a> so a volunteer can reply to you directly.
           </p>
 
           {done ? (

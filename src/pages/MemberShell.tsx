@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom';
+import { MemberHelpFooter } from '../components/MemberHelpFooter';
+import { InstallAppCard } from '../member/InstallAppCard';
 import { MemberAuthGate, MemberDataProvider, useMemberArea } from '../member/memberContext';
 import { supabase } from '../lib/supabase';
 import {
@@ -368,10 +370,13 @@ function MemberLayoutBody() {
       )}
 
       <ReferralBanner />
+      <InstallAppCard />
 
       <div className="layout-max member-dashboard-main" style={{ marginTop: 16 }}>
         <Outlet />
       </div>
+
+      <MemberHelpFooter />
     </div>
   );
 }

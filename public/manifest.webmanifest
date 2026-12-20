@@ -1,0 +1,36 @@
+{
+  "id": "/dashboard",
+  "name": "Vanik Matrimonial Register",
+  "short_name": "Vanik Register",
+  "description": "Private, verified introductions for Gujarati Hindu and Jain families in the UK.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e9",
+  "theme_color": "#7b2e3b",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse profiles",
+      "url": "/dashboard/browse",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "My requests",
+      "url": "/dashboard/requests",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "My profile",
+      "url": "/dashboard/my-profile",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
